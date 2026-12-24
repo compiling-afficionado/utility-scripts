@@ -1,7 +1,23 @@
 #!/bin/bash
 
+usage() {
+    echo "Usage: $0 [-t <target directory (default: cwd)> -c <include files in current dir>]" >&2
+    exit 1
+}
+
+
+c=false
+
+while getopts ":t:c:" opt; do
+    case "$opt" in
+        t) t="$OPTARG" ;;
+        c) c=true ;;
+        \?) usage ;;
+    esac
+done
+
 # Either for dir passed in $1 or cwd
-TARGET="${1:-.}"
+TARGET="${t:-.}"
 
 cd -- "$TARGET" || { echo "Error: cannot cd to '${TARGET}'" >&2; exit 1; }
 
@@ -25,3 +41,13 @@ for D in */; do
 		echo "Files list empty for dir: ${D}"
 	fi
 done
+
+if [ $c = "true" ]; then
+    for file in *.{mkv,mp4,avi}; do
+	    echo -e '\nAmended local files:\n--------------------'
+        if [ -f "$file" ]; then
+            chmod 664 "${file}"
+		    printf '%s\n' "${file}"
+        fi
+done
+fi
