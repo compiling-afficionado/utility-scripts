@@ -20,10 +20,14 @@ Write-Output " --- VERIFY HW ENUM ---"
 Write-Output "Please input if you want to provide printer glob (without * chars) [m]anually or enumerate [a]ll printers found:"
 $key = $Host.UI.RawUI.ReadKey()
 if ($key.Character -eq 'm') {
-  Write-Output "Not implemented yet."
+  $printerGlob = Read-Host -Prompt "Please input name or partial printer name glob (without wrapper * chars): "
+  Get-PnpDevice -PresentOnly | Where-Object { $_.FriendlyName -like "*$printerGlob*" } | ft Status, Class, FriendlyName, InstanceId -AutoSize
 }
 elseif ($key.Character -eq 'a') {
   Write-Output "Enum for all installed printers:" 
+  foreach ($printer in $(Get-Printer)) {
+    Get-PnpDevice -PresentOnly | Where-Object { $_.FriendlyName -like "*$printer.Name*" } | ft Status, Class, FriendlyName, InstanceId -AutoSize
+  }
 }
 else {
   Write-Output "No valid option selected, skipping."
